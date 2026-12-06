@@ -46,6 +46,17 @@ export const backstagePassUpdater: ItemUpdater = (item) => {
   }
 };
 
+/** Loses quality twice as fast as a normal item. */
+export const conjuredUpdater: ItemUpdater = (item) => {
+  decreaseQuality(item);
+  decreaseQuality(item);
+  item.sellIn = item.sellIn - 1;
+  if (isPastSellDate(item)) {
+    decreaseQuality(item);
+    decreaseQuality(item);
+  }
+};
+
 /** Legendary item: never sold, never loses quality. */
 export const sulfurasUpdater: ItemUpdater = () => {};
 

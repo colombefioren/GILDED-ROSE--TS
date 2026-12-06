@@ -1,9 +1,16 @@
 import type { ItemUpdater } from './updaters';
-import { agedBrieUpdater, backstagePassUpdater, normalUpdater, sulfurasUpdater } from './updaters';
+import {
+  agedBrieUpdater,
+  backstagePassUpdater,
+  conjuredUpdater,
+  normalUpdater,
+  sulfurasUpdater,
+} from './updaters';
 
 const AGED_BRIE = 'Aged Brie';
 const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
+const CONJURED_PREFIX = 'Conjured';
 
 /**
  * The rules of the categories known by their exact name.
@@ -17,5 +24,6 @@ const UPDATERS_BY_NAME: ReadonlyMap<string, ItemUpdater> = new Map([
 
 export function updaterFor(name: string): ItemUpdater {
   // String() so that a String object behaves like its text, as it did in the original code.
-  return UPDATERS_BY_NAME.get(String(name)) ?? normalUpdater;
+  const text = String(name);
+  return UPDATERS_BY_NAME.get(text) ?? (text.startsWith(CONJURED_PREFIX) ? conjuredUpdater : normalUpdater);
 }

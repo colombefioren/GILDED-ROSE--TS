@@ -91,17 +91,27 @@ describe('sulfuras', () => {
   });
 });
 
-describe('a conjured item is not recognised yet and behaves like a normal item', () => {
+describe('a conjured item', () => {
   it.each<OneDay>([
-    [3, 6, 2, 5],      // loses 1, not 2
-    [0, 6, -1, 4],     // sell date passed: loses 2, not 4
+    [3, 6, 2, 4],      // loses 2 before the sell date, twice as fast as a normal item
+    [1, 6, 0, 4],      // last day before the sell date: still loses 2
+    [0, 6, -1, 2],     // sell date passed: loses 4
+    [10, 1, 9, 0],     // never goes below 0
+    [10, 0, 9, 0],     // nothing left to lose
+    [0, 3, -1, 0],     // only 3 left after the date: stops at 0
+    [0, 4, -1, 0],     // loses exactly the 4 left
   ])(oneDayTitle, (sellIn, quality, expectedSellIn, expectedQuality) => {
     expectOneDay(CONJURED, sellIn, quality, expectedSellIn, expectedQuality);
   });
+
+  it.each(['Conjured', 'Conjured Aged Brie', 'Conjured Sulfuras, Hand of Ragnaros'])(
+    'any name that starts with Conjured is a conjured item: %p', (name) => {
+      expectOneDay(name, 5, 10, 4, 8);
+    });
 });
 
 describe('names', () => {
-  it.each(['aged brie', 'Sulfuras', 'Backstage passes to another concert', 'Mana Cake Conjured'])(
+  it.each(['aged brie', 'Sulfuras', 'Backstage passes to another concert', 'conjured Mana Cake', 'Mana Cake Conjured'])(
     'a name that only looks special is a normal item: %p', (almostSpecialName) => {
       expectOneDay(almostSpecialName, 2, 10, 1, 9);
     });
