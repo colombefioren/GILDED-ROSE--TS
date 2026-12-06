@@ -13,7 +13,7 @@ import { Item, GildedRose } from '@/gilded-rose';
 describe('Gilded Rose Approval', () => {
 
   let gameConsoleOutput: string;
-  let originalConsoleLog: (message: any) => void;
+  let originalConsoleLog: (message?: unknown) => void;
   let originalProcessArgv: string[]
 
   function gameConsoleLog(msg: string) {
@@ -44,9 +44,9 @@ describe('Gilded Rose Approval', () => {
     expect(items).toMatchSnapshot();
   });
 
-  it('should thirtyDays', () => {
+  it('should thirtyDays', async () => {
     process.argv = ["<node>", "<script", "30"];
-    require('../golden-master-text-test.ts');
+    await import('../golden-master-text-test');
        
     expect(gameConsoleOutput).toMatchSnapshot();
   });
