@@ -12,24 +12,17 @@ npm install
 
 ## Run the unit tests from the Command-Line
 
-There are two unit test frameworks to choose from, Jest and Mocha.
+The unit tests use Jest.
 
 ```sh
-npm run test:jest
+npm test
 ```
 
 To run all tests in watch mode
 
 ```sh
-npm run test:jest:watch
+npm run test:watch
 ```
-
-Mocha
-
-```sh
-npm run test:mocha
-```
-
 
 ## Run the TextTest fixture from the Command-Line
 
