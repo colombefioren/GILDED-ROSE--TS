@@ -33,40 +33,47 @@ export class GildedRose {
 
   updateQuality() {
     for (const item of this.items) {
-      if (item.name != AGED_BRIE && item.name != BACKSTAGE_PASSES) {
-        if (item.name != SULFURAS) {
-          decreaseQuality(item);
-        }
-      } else {
-        increaseQuality(item);
-        if (item.name == BACKSTAGE_PASSES) {
-          if (item.sellIn < FIRST_BONUS_BELOW) {
-            increaseQuality(item);
-          }
-          if (item.sellIn < SECOND_BONUS_BELOW) {
-            increaseQuality(item);
-          }
-        }
-      }
-      if (item.name != SULFURAS) {
-        item.sellIn = item.sellIn - 1;
-      }
-      if (item.sellIn < SELL_DATE) {
-        if (item.name != AGED_BRIE) {
-          if (item.name != BACKSTAGE_PASSES) {
-            if (item.name != SULFURAS) {
-              decreaseQuality(item);
-            }
-          } else {
-            item.quality = item.quality - item.quality
-          }
-        } else {
-          increaseQuality(item);
-        }
-      }
+      updateItem(item);
     }
 
     return this.items;
+  }
+}
+
+function updateItem(item: Item): void {
+  if (item.name == SULFURAS) {
+    return; // Legendary: never sold, never loses quality.
+  }
+  updateQualityForTheDay(item);
+  item.sellIn = item.sellIn - 1;
+  if (item.sellIn < SELL_DATE) {
+    updateQualityOncePastSellDate(item);
+  }
+}
+
+function updateQualityForTheDay(item: Item): void {
+  if (item.name == AGED_BRIE) {
+    increaseQuality(item);
+  } else if (item.name == BACKSTAGE_PASSES) {
+    increaseQuality(item);
+    if (item.sellIn < FIRST_BONUS_BELOW) {
+      increaseQuality(item);
+    }
+    if (item.sellIn < SECOND_BONUS_BELOW) {
+      increaseQuality(item);
+    }
+  } else {
+    decreaseQuality(item);
+  }
+}
+
+function updateQualityOncePastSellDate(item: Item): void {
+  if (item.name == AGED_BRIE) {
+    increaseQuality(item);
+  } else if (item.name == BACKSTAGE_PASSES) {
+    item.quality = item.quality - item.quality;
+  } else {
+    decreaseQuality(item);
   }
 }
 
