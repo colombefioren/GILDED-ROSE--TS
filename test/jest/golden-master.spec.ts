@@ -6,7 +6,9 @@ import { GildedRose, Item } from '@/gilded-rose';
  * Golden master: every combination of name, sellIn and quality is run for a few days and compared with a
  * reference file. The reference is never regenerated from the current code.
  *
- * `golden-master.txt` was produced once by the original kata code (commit 70f7775), before any refactoring.
+ * - `golden-master.txt` was produced once by the original kata code (commit 70f7775), before any refactoring.
+ * - `golden-master-conjured.txt` covers the Conjured items, which the original code did not have. It was
+ *   produced by the first Conjured implementation (commit 506d252), before the rules were merged.
  */
 
 const ORIGINAL_NAMES = [
@@ -16,6 +18,7 @@ const ORIGINAL_NAMES = [
   'Backstage passes to a TAFKAL80ETC concert',
 ];
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
+const CONJURED = 'Conjured Mana Cake';
 const LEGENDARY_QUALITY = 80;
 const DAYS = 3;
 
@@ -53,5 +56,9 @@ const readReference = (file: string): string[] =>
 describe('golden master', () => {
   it('behaviour matches the original code', () => {
     expect(simulateOriginalItems()).toEqual(readReference('golden-master.txt'));
+  });
+
+  it('conjured behaviour matches the first implementation', () => {
+    expect(simulateEveryAllowedQuality(CONJURED)).toEqual(readReference('golden-master-conjured.txt'));
   });
 });
