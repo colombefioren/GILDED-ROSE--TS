@@ -50,6 +50,15 @@ Checked on 53,504 scenarios, including every integer quality from -20 to 120. Th
 - a non-integer quality below 1 stops at 0 instead of going below it (0.5 became -0.5);
 - an expired backstage pass whose quality is `NaN`, infinite or `undefined` gets 0 instead of `NaN`.
 
+## Choices and the alternatives rejected
+
+- **Plain functions and a typed map, not classes.** The rules have no state, so a function and a `ReadonlyMap` say the same as an interface with four classes, with less code. Classes would be the better choice if a rule needed its own state or dependencies.
+- **A higher-order function, not a base class.** `dailyUpdater` receives the two quality changes of a category, so the shared steps live once without inheritance. The cost is that the rules are small anonymous objects instead of named classes; a template-method base class, as in the teacher's Java, would be equally valid.
+- **`sulfurasUpdater` outside the day steps.** It changes nothing, so it returns its input instead of providing two empty rules.
+- **A registry with a default.** An `if` chain on names would grow with every category. The map matches exact names; only the `Conjured` family is matched by prefix, and near-misses (`conjured Mana Cake`, `Mana Cake Conjured`) are tested to pin it.
+- **`ItemState` apart from `Item`.** `Item` cannot be changed, so the rules compute on an immutable copy and one function writes it back. `readonly` alone only protects at compile time, hence the `Object.freeze`.
+- **No rejection of a quality outside 0 to 50, or of a missing name.** The original code processes them, and a refactoring keeps behaviour, so they are recorded in tests instead of refused. The Java version rejects a missing name; this one keeps the original behaviour.
+
 ## The six principles
 
 | Principle | Status | Evidence |
