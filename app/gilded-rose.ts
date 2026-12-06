@@ -34,25 +34,17 @@ export class GildedRose {
   updateQuality() {
     for (const item of this.items) {
       if (item.name != AGED_BRIE && item.name != BACKSTAGE_PASSES) {
-        if (item.quality > MIN_QUALITY) {
-          if (item.name != SULFURAS) {
-            item.quality = item.quality - 1
-          }
+        if (item.name != SULFURAS) {
+          decreaseQuality(item);
         }
       } else {
-        if (item.quality < MAX_QUALITY) {
-          item.quality = item.quality + 1
-          if (item.name == BACKSTAGE_PASSES) {
-            if (item.sellIn < FIRST_BONUS_BELOW) {
-              if (item.quality < MAX_QUALITY) {
-                item.quality = item.quality + 1
-              }
-            }
-            if (item.sellIn < SECOND_BONUS_BELOW) {
-              if (item.quality < MAX_QUALITY) {
-                item.quality = item.quality + 1
-              }
-            }
+        increaseQuality(item);
+        if (item.name == BACKSTAGE_PASSES) {
+          if (item.sellIn < FIRST_BONUS_BELOW) {
+            increaseQuality(item);
+          }
+          if (item.sellIn < SECOND_BONUS_BELOW) {
+            increaseQuality(item);
           }
         }
       }
@@ -62,22 +54,30 @@ export class GildedRose {
       if (item.sellIn < SELL_DATE) {
         if (item.name != AGED_BRIE) {
           if (item.name != BACKSTAGE_PASSES) {
-            if (item.quality > MIN_QUALITY) {
-              if (item.name != SULFURAS) {
-                item.quality = item.quality - 1
-              }
+            if (item.name != SULFURAS) {
+              decreaseQuality(item);
             }
           } else {
             item.quality = item.quality - item.quality
           }
         } else {
-          if (item.quality < MAX_QUALITY) {
-            item.quality = item.quality + 1
-          }
+          increaseQuality(item);
         }
       }
     }
 
     return this.items;
+  }
+}
+
+function increaseQuality(item: Item): void {
+  if (item.quality < MAX_QUALITY) {
+    item.quality = item.quality + 1;
+  }
+}
+
+function decreaseQuality(item: Item): void {
+  if (item.quality > MIN_QUALITY) {
+    item.quality = item.quality - 1;
   }
 }
