@@ -50,6 +50,17 @@ Checked on 53,504 scenarios, including every integer quality from -20 to 120. Th
 - a non-integer quality below 1 stops at 0 instead of going below it (0.5 became -0.5);
 - an expired backstage pass whose quality is `NaN`, infinite or `undefined` gets 0 instead of `NaN`.
 
+## The six principles
+
+| Principle | Status | Evidence |
+| --- | --- | --- |
+| Nommer | acquis | Item names, bounds and thresholds are named constants; functions are named after the business step (`changeQualityForTheDay`, `changeQualityOncePastSellDate`). |
+| Découper en fonctions | acquis | `GildedRose.updateQuality()` is a loop that delegates; each file does one thing. |
+| Maîtriser les effets de bord | partiel | One function writes to an `Item` (`write`), and the whole inventory is checked before anything changes. The `Item` itself stays mutable because the kata forbids changing it. |
+| Préférer l'immuable | partiel | `ItemState` is `readonly` and frozen at run time, the registry is a `ReadonlyMap`. Same limit as above for `Item`, and `items` stays a plain property because the kata forbids altering it. |
+| Traiter les erreurs | acquis | A missing inventory or item throws a `TypeError` with an explicit message that a test checks. No behaviour is invented for odd qualities or names. |
+| Éviter la duplication | acquis | The steps of a day exist once (`dailyUpdater`); normal and conjured items are one rule with a parameter. A new category touches two files: `updaters.ts` and the registry. |
+
 ## Tests
 
 - `test/jest/gilded-rose.spec.ts`: the rules case by case, boundaries and odd inputs included.
