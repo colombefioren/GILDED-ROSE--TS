@@ -116,6 +116,10 @@ describe('names', () => {
       expectOneDay(almostSpecialName, 2, 10, 1, 9);
     });
 
+  it.each([null, undefined])('an item without a name (%p) is a normal item', (missingName) => {
+    expectOneDay(missingName, 10, 20, 9, 19);
+  });
+
   it('a name given as a String object is recognised', () => {
     expectOneDay(new String(BRIE), 2, 10, 1, 11);
   });
@@ -157,6 +161,18 @@ describe('the inventory', () => {
       new Item(SULFURAS, 10, 80),
       new Item(PASSES, 9, 22),
     ]);
+  });
+
+  it('a missing inventory is rejected at construction', () => {
+    expect(() => new GildedRose(null as unknown as Item[])).toThrow(new TypeError('inventory is required'));
+  });
+
+  it.each([null, undefined])('a missing item (%p) is rejected and the inventory is left untouched', (missingItem) => {
+    const valid = new Item(NORMAL, 10, 20);
+    const gildedRose = new GildedRose([valid, missingItem as unknown as Item]);
+
+    expect(() => gildedRose.updateQuality()).toThrow(new TypeError('item is required'));
+    expect(valid).toEqual(new Item(NORMAL, 10, 20));
   });
 
   it('modifies the items in place and returns the same array', () => {
