@@ -1,4 +1,4 @@
-import type { ItemUpdater } from './updaters';
+import type { ItemUpdater } from './item-updater';
 import {
   agedBrieUpdater,
   backstagePassUpdater,
