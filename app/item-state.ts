@@ -17,8 +17,8 @@ export class ItemState {
     return this.quality < MAX_QUALITY ? new ItemState(this.sellIn, this.quality + 1) : this;
   }
 
-  decreaseQuality(): ItemState {
-    return this.quality > MIN_QUALITY ? new ItemState(this.sellIn, this.quality - 1) : this;
+  decreaseQuality(amount: number): ItemState {
+    return this.quality > MIN_QUALITY ? new ItemState(this.sellIn, Math.max(MIN_QUALITY, this.quality - amount)) : this;
   }
 
   dropQuality(): ItemState {

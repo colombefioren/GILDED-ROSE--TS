@@ -7,11 +7,19 @@ export type ItemUpdater = (today: ItemState) => ItemState;
 const FIRST_BONUS_BELOW = 11;
 const SECOND_BONUS_BELOW = 6;
 
-/** Loses quality every day, twice as fast after the sell date. */
-export const normalUpdater: ItemUpdater = (today) => {
-  const tomorrow = today.decreaseQuality().passOneDay();
-  return tomorrow.isPastSellDate() ? tomorrow.decreaseQuality() : tomorrow;
+const NORMAL_DAILY_LOSS = 1;
+const CONJURED_DAILY_LOSS = 2;
+
+/** Loses the same amount of quality every day, and the same amount again once past the sell date. */
+const degradingUpdater = (dailyLoss: number): ItemUpdater => (today) => {
+  const tomorrow = today.decreaseQuality(dailyLoss).passOneDay();
+  return tomorrow.isPastSellDate() ? tomorrow.decreaseQuality(dailyLoss) : tomorrow;
 };
+
+export const normalUpdater = degradingUpdater(NORMAL_DAILY_LOSS);
+
+/** Loses quality twice as fast as a normal item. */
+export const conjuredUpdater = degradingUpdater(CONJURED_DAILY_LOSS);
 
 /** Gains quality every day, twice as fast after the sell date. */
 export const agedBrieUpdater: ItemUpdater = (today) => {
@@ -34,16 +42,6 @@ function raiseQualityBeforeConcert(today: ItemState): ItemState {
     raised = raised.increaseQuality();
   }
   return raised;
-}
-
-/** Loses quality twice as fast as a normal item. */
-export const conjuredUpdater: ItemUpdater = (today) => {
-  const tomorrow = loseTwoQuality(today).passOneDay();
-  return tomorrow.isPastSellDate() ? loseTwoQuality(tomorrow) : tomorrow;
-};
-
-function loseTwoQuality(state: ItemState): ItemState {
-  return state.decreaseQuality().decreaseQuality();
 }
 
 /** Legendary item: never sold, never loses quality. */
